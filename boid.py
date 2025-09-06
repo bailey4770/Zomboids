@@ -23,15 +23,45 @@ class Boid():
         neighbours = [boid for boid in boids if boid is not self]
         if not neighbours: return
 
-        # Cohesion - steer towards average pos
-        xs, ys = zip(*(boid.pos for boid in neighbours))
-        avg_x, avg_y = sum(xs) / len(xs), sum(ys) / len(ys)
+        avg_x, avg_y = 0, 0
+        vector_separation = [0.0, 0.0]
+        avg_vx, avg_vy = 0, 0
 
-        self.apply_force(self._seek((avg_x, avg_y)))
-    
+        for boid in neighbours:
+            # Cohesion - steer towards average pos
+            avg_x += boid.pos[0]
+            avg_y += boid.pos[1]
 
-    def apply_force(self, seek_vector, weight=0.5):
-        dx, dy = seek_vector
+            # Separation - steer away from neighbours
+            dx = self.pos[0] - boid.pos[0]
+            dy = self.pos[1] - boid.pos[1]
+
+            distance = math.hypot(dx, dy)
+            if distance == 0 or distance > 50: continue
+            # distant boids will not affect behaviour
+
+            vector_separation[0] += dx / distance**2
+            vector_separation[1] += dy / distance**2
+
+            # Alignment - match neighbours velocities
+            avg_vx += boid.velocity[0]
+            avg_vy += boid.velocity[1]
+
+        length = len(neighbours)
+        # Cohesion application
+        avg_x /= length
+        avg_y /= length
+        self._apply_force(self._seek((avg_x, avg_y)), weight=random.uniform(0.01, 0.05))
+        # Separation application
+        self._apply_force(vector_separation, weight=random.uniform(0.05, 0.1))
+        # Alignment application
+        avg_vx /= length
+        avg_vy /= length
+        self._apply_force((avg_vx, avg_vy), weight=random.uniform(0.01, 0.05))
+        
+
+    def _apply_force(self, vector_desired, weight):
+        dx, dy = vector_desired
         magnitude = math.hypot(dx, dy)
         if magnitude == 0: return
 
@@ -41,6 +71,12 @@ class Boid():
         steer_y = (velocity_desired[1] - self.velocity[1]) * weight
         self.velocity[0] += steer_x
         self.velocity[1] += steer_y
+
+        # enforce max speed
+        speed = math.hypot(self.velocity[0], self.velocity[1])
+        if speed > self.speed:
+            self.velocity[0] = (self.velocity[0]/speed) * self.speed
+            self.velocity[1] = (self.velocity[1]/speed) * self.speed
 
 
     def move(self, WIDTH, HEIGHT):

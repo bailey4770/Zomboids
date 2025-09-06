@@ -10,7 +10,7 @@ WINDOW = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Boid Simulation")
 
 
-boid_count = 2
+boid_count = 20
 boids = [Boid([random.randint(0, WIDTH), random.randint(0, HEIGHT)]) for _ in range(boid_count)]
 
 running = True

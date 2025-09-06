@@ -25,7 +25,7 @@ while running:
     # mouse_pos = pygame.mouse.get_pos()
     for boid in boids:
         boid.flock(boids)
-        boid.move()
+        boid.move(WIDTH, HEIGHT)
         boid.draw(WINDOW)
 
     # update display every tick

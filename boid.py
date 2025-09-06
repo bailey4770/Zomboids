@@ -1,6 +1,6 @@
 import math, pygame, random
 
-class Boid:
+class Boid():
     def __init__(self, pos, colour=(79, 110, 224), speed=7, length=15, size=20):
         self.pos = pos
         self.colour = colour    # nice blue
@@ -43,9 +43,12 @@ class Boid:
         self.velocity[1] += steer_y
 
 
-    def move(self):
+    def move(self, WIDTH, HEIGHT):
         self.pos[0] += self.velocity[0]
         self.pos[1] += self.velocity[1]
+        # wrap boids around the screen
+        self.pos[0] %= WIDTH
+        self.pos[1] %= HEIGHT
 
 
     def draw(self, surface):
@@ -60,10 +63,10 @@ class Boid:
         # this allows us to draw our arrows the same length, regardless of the vector given. we only care about direction
 
         # draw arrow
-        boid_end = (self.pos[0] + ux * self.length, self.pos[1] + uy * self.length)
-        verticy1 = (boid_end[0] - ux * self.size - uy * self.size / 2,
-                    boid_end[1] - uy * self.size + ux * self.size / 2)
-        verticy2 = (boid_end[0] - ux * self.size + uy * self.size / 2,
-                    boid_end[1] - uy * self.size - ux * self.size / 2)
+        tip = (self.pos[0] + ux * self.length, self.pos[1] + uy * self.length)
+        verticy1 = (tip[0] - ux * self.size - uy * self.size / 2,
+                    tip[1] - uy * self.size + ux * self.size / 2)
+        verticy2 = (tip[0] - ux * self.size + uy * self.size / 2,
+                    tip[1] - uy * self.size - ux * self.size / 2)
         
-        pygame.draw.polygon(surface, self.colour, [boid_end, verticy1, self.pos, verticy2])
+        pygame.draw.polygon(surface, self.colour, [tip, verticy1, self.pos, verticy2])

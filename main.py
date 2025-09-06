@@ -1,17 +1,19 @@
-import pygame, sys, random
-from boid import Boid
+import pygame, sys, random, math
+from boid import *
 
 
 pygame.init()
 clock = pygame.time.Clock()
 # set up window
-WIDTH, HEIGHT = 800, 600
+WIDTH, HEIGHT = 1400, 900
 WINDOW = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Boid Simulation")
 
 
-boid_count = 20
-boids = [Boid([random.randint(0, WIDTH), random.randint(0, HEIGHT)]) for _ in range(boid_count)]
+prey_count = 100
+boids = [Boid([random.randint(0, WIDTH), random.randint(0, HEIGHT)], behaviour=PreyBehaviour()) for _ in range(prey_count)]
+predator_count = 1
+boids.extend([Boid([WIDTH//2, HEIGHT//2], behaviour=PredatorBehaviour()) for _ in range(predator_count)])
 
 running = True
 while running:
@@ -21,10 +23,9 @@ while running:
             running = False
 
     WINDOW.fill((30, 30, 30))
-    
-    # mouse_pos = pygame.mouse.get_pos()
+
     for boid in boids:
-        boid.flock(boids)
+        boid.update(boids)
         boid.move(WIDTH, HEIGHT)
         boid.draw(WINDOW)
 

@@ -1,64 +1,34 @@
-import math, pygame, random
+import math, pygame
+from behaviours import *
+
 
 class Boid():
-    def __init__(self, pos, colour=(79, 110, 224), speed=7, length=15, size=20):
-        self.pos = pos
-        self.colour = colour    # nice blue
-        self.speed = speed
-        self.length = length
-        self.size = size
+    def set_attributes_from_behaviour(self):
+        if isinstance(self.behaviour, PreyBehaviour):
+            self.colour = (79, 110, 224)   # nice blue
+            self.speed = 5
+            self.length = 15
+            self.size = 20
+        else:
+            self.colour = (255,0,0)     # aggressive red
+            self.speed = 12
+            self.length = 20
+            self.size = 25
 
         # assign new boid with randomised velocity
         theta = random.uniform(0, 2 * math.pi)
         self.velocity = [math.cos(theta)*self.speed, math.sin(theta)*self.speed]
 
-    
-    def _seek(self, target):
-        dx = target[0] - self.pos[0]
-        dy = target[1] - self.pos[1]
-        return dx, dy
-    
 
-    def flock(self, boids):
-        neighbours = [boid for boid in boids if boid is not self]
-        if not neighbours: return
-
-        avg_x, avg_y = 0, 0
-        vector_separation = [0.0, 0.0]
-        avg_vx, avg_vy = 0, 0
-
-        for boid in neighbours:
-            # Cohesion - steer towards average pos
-            avg_x += boid.pos[0]
-            avg_y += boid.pos[1]
-
-            # Separation - steer away from neighbours
-            dx = self.pos[0] - boid.pos[0]
-            dy = self.pos[1] - boid.pos[1]
-
-            distance = math.hypot(dx, dy)
-            if distance == 0 or distance > 50: continue
-            # distant boids will not affect behaviour
-
-            vector_separation[0] += dx / distance**2
-            vector_separation[1] += dy / distance**2
-
-            # Alignment - match neighbours velocities
-            avg_vx += boid.velocity[0]
-            avg_vy += boid.velocity[1]
-
-        length = len(neighbours)
-        # Cohesion application
-        avg_x /= length
-        avg_y /= length
-        self._apply_force(self._seek((avg_x, avg_y)), weight=random.uniform(0.01, 0.05))
-        # Separation application
-        self._apply_force(vector_separation, weight=random.uniform(0.05, 0.1))
-        # Alignment application
-        avg_vx /= length
-        avg_vy /= length
-        self._apply_force((avg_vx, avg_vy), weight=random.uniform(0.01, 0.05))
+    def __init__(self, pos, behaviour):
+        self.pos = pos
+        self.behaviour = behaviour
+        self.set_attributes_from_behaviour()
         
+
+    def update(self, boids):
+        self.behaviour.update(self, boids)
+
 
     def _apply_force(self, vector_desired, weight):
         dx, dy = vector_desired
@@ -106,3 +76,8 @@ class Boid():
                     tip[1] - uy * self.size - ux * self.size / 2)
         
         pygame.draw.polygon(surface, self.colour, [tip, verticy1, self.pos, verticy2])
+
+    
+    def convert_to_predator(self):
+        self.behaviour = PredatorBehaviour()
+        self.set_attributes_from_behaviour()

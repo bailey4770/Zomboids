@@ -1,16 +1,23 @@
-import math, pygame
+import math, random, pygame
 from behaviours import *
+
+COLOURS = {
+    "prey": (79, 110, 224),   # nice blue
+    "predator": (255,0,0),     # aggressive red
+}
 
 
 class Boid():
     def set_attributes_from_behaviour(self):
         if isinstance(self.behaviour, PreyBehaviour):
-            self.colour = (79, 110, 224)   # nice blue
+            self.weight_separation = random.uniform(0.05, 0.1)
+            self.colour = COLOURS["prey"]
             self.speed = 5
             self.length = 15
             self.size = 20
         else:
-            self.colour = (255,0,0)     # aggressive red
+            self.weight_separation = 0.1
+            self.colour = COLOURS["predator"]
             self.speed = 12
             self.length = 20
             self.size = 25
@@ -23,25 +30,28 @@ class Boid():
 
     def __init__(self, pos, behaviour):
         self.pos = pygame.Vector2(pos)
+        self.acceleration = pygame.Vector2(0, 0)
         self.behaviour = behaviour
+        self.weight_cohesion = random.uniform(0.01, 0.05)
+        self.weight_alignment = random.uniform(0.01, 0.05)
+
         self.set_attributes_from_behaviour()
         
 
     def update(self, boids):
-        self.behaviour.update(self, boids)
+        forces = self.behaviour.update(self, boids)
+        for force in forces:
+            self.apply_force(force)
 
-
-    def _apply_force(self, force, weight):
-        if force.length_squared() == 0: return
-
-        # our normalised vector only contains direction information, we then multiply it by current speed
-        velocity_desired = force.normalize() * self.speed
-        steer = (velocity_desired - self.velocity) * weight
-        self.velocity += steer
-
+        self.velocity += self.acceleration
         # enforce max speed
         if self.velocity.length() > self.speed:
             self.velocity.scale_to_length(self.speed)
+
+        
+    def apply_force(self, force):
+        if force.length_squared() > 0:
+            self.acceleration += force
 
 
     def move(self, WIDTH, HEIGHT):
@@ -49,6 +59,7 @@ class Boid():
         # wrap boids around the screen
         self.pos.x %= WIDTH
         self.pos.y %= HEIGHT
+        self.acceleration.update(0,0)
 
 
     def draw(self, surface):

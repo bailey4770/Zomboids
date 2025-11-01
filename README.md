@@ -19,6 +19,6 @@ A playful Python simulation of boids with predator-prey dynamics. Start with som
 - Add a reset option
 - Add user configurable options, eg. speed of Predators to Prey; Turn Predators on/off
 
-![The beginning of the simulation](images/sceenshot1.png)
+![The beginning of the simulation](images/screenshot1.png)
 
-![The end of the simulation, where all boids are predators](images/sceenshot2.png)
+![The end of the simulation, where all boids are predators](images/screenshot2.png)

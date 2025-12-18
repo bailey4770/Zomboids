@@ -29,6 +29,9 @@ class Behaviour(ABC):
             if not hasattr(cls, attr):
                 raise TypeError(f"{cls.__name__} must define attribute {attr}")
 
+    """abstract method for update defines a method that MUST be redefined by children of this class.
+    Otherwise, the python interpreter will throw an error. The LSP should probably throw an error too?"""
+
     @abstractmethod
     def update(self, boid, boids) -> list[pygame.Vector2]:
         pass
